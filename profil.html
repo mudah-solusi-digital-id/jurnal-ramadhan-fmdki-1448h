@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="kode-akses.js"></script>
+  <script src="akses.js"></script>
   <title>Profil Muslimah | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="style.css">
@@ -454,6 +457,17 @@
     if (typeof fotoTersimpan === "string" && fotoTersimpan.startsWith("data:image/")) {
       tampilkanFoto(fotoTersimpan);
     }
+
+    /* 4. Profil bisa dicetak (Ctrl+P / menu browser) setelah berisi minimal 50 huruf */
+    function cekCetak() {
+      const huruf = Array.from(form.elements).reduce(function (n, el) {
+        return n + (el.name && el.type !== "file" && el.type !== "date" ? AksesJurnal.hitungHuruf(el.value) : 0);
+      }, 0);
+      AksesJurnal.aturCetak(huruf >= AksesJurnal.MINIMAL_CETAK, "Profil bisa dicetak setelah berisi minimal " +
+        AksesJurnal.MINIMAL_CETAK + " huruf. Sekarang baru " + huruf + " huruf.");
+    }
+    form.addEventListener("input", cekCetak);
+    window.addEventListener("load", cekCetak); // setelah kolom terisi dari penyimpanan
   </script>
 </body>
 </html>

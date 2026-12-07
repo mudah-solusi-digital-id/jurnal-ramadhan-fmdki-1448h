@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="kode-akses.js"></script>
+  <script src="akses.js"></script>
   <title>Amalan Tracker | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="style.css">
@@ -455,6 +458,13 @@
 
       el("hitungSedekah").textContent =
         jumlah('.koin[aria-pressed="true"]') + " hari sedekah dari " + JUMLAH_HARI + " hari";
+
+      // Tracker bisa dicetak setelah berisi minimal 50 isian (centang, hari tilawah, khatam, sedekah)
+      let hariTilawah = 0;
+      document.querySelectorAll(".halaman").forEach(function (i) { if (angkaHalaman(i.value) > 0) hariTilawah++; });
+      const isian = jumlah(".tabel input:checked") + hariTilawah + jumlah(".kotak:checked") + jumlah('.koin[aria-pressed="true"]');
+      AksesJurnal.aturCetak(isian >= AksesJurnal.MINIMAL_CETAK, "Tracker bisa dicetak setelah berisi minimal " +
+        AksesJurnal.MINIMAL_CETAK + " isian (centang amalan, hari tilawah, khatam, atau sedekah). Sekarang baru " + isian + " isian.");
     }
 
     /* ============ 6. EVENT LISTENER ============
@@ -488,7 +498,10 @@
       ubah("sedekah", koin.dataset.hari, sudah);
     });
 
-    el("tombolCetak").addEventListener("click", function () { window.print(); });
+    el("tombolCetak").addEventListener("click", function () {
+      if (AksesJurnal.bolehCetak()) { window.print(); return; }
+      alert(AksesJurnal.pesanCetak());
+    });
 
     // Kalau tracker diubah di tab lain, tab ini ikut diperbarui
     window.addEventListener("storage", function (e) {

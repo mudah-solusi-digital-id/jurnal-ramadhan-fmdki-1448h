@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="../kode-akses.js"></script>
+  <script src="../akses.js"></script>
   <title>Jurnal Harian | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="../style.css">
@@ -313,7 +316,25 @@
         if (e.key === kunciHari(hari) && !jeda) isiForm(form, loadJournal(hari));
       });
 
-      el("tombolCetak").addEventListener("click", function () { window.print(); });
+      // Cetak hanya kalau refleksi + catatan sudah berisi minimal 50 huruf
+      function cekCetak() {
+        const huruf = AksesJurnal.hitungHuruf(el("refleksi").value) + AksesJurnal.hitungHuruf(el("catatan").value);
+        const boleh = huruf >= AksesJurnal.MINIMAL_CETAK;
+        AksesJurnal.aturCetak(boleh, "Lembar hari ini bisa dicetak setelah refleksi dan catatanmu berisi minimal " +
+          AksesJurnal.MINIMAL_CETAK + " huruf. Sekarang baru " + huruf + " huruf.");
+        el("tombolCetak").textContent = boleh ? "Cetak hari ini" : "Cetak hari ini (isi minimal " + AksesJurnal.MINIMAL_CETAK + " huruf)";
+        return boleh;
+      }
+      cekCetak();
+      window.addEventListener("load", cekCetak); // setelah isian tersimpan dimuat ke kolom
+      form.addEventListener("input", cekCetak);
+      window.addEventListener("storage", cekCetak);
+
+      el("tombolCetak").addEventListener("click", function () {
+        if (cekCetak()) { window.print(); return; }
+        el("status").textContent = AksesJurnal.pesanCetak();
+        el("status").classList.add("gagal");
+      });
     }
   </script>
 </body>

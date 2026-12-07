@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="kode-akses.js"></script>
+  <script src="akses.js"></script>
   <title>Penutup | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#e2efe2">
   <link rel="stylesheet" href="style.css">
@@ -149,13 +152,16 @@
       buatRekapLengkap(rekapLengkap);
       el("isiPdf").textContent = "Berisi semua isi jurnalmu, sekitar " + rekapLengkap.children.length +
         " lembar A5: profil, tentang aku, ringkasan dan mood, tracker amalan, tilawah dan sedekah, " +
-        "30 hari jurnal (" + jumlahHariTerisi() + " sudah diisi), proyek kebaikan, dan catatan bebas di kamar. " +
+        "lembar jurnal harian yang sudah berisi minimal " + MINIMAL_CETAK + " huruf (" +
+        Array.from({ length: JUMLAH_HARI }, function (_, i) { return i + 1; }).filter(jurnalLayakCetak).length +
+        " hari), proyek kebaikan, dan catatan bebas di kamar. " +
         "Data pribadi seperti tanggal lahir dan medsos ikut masuk, jadi hati hati saat membagikan PDF ini.";
     }
 
     function tutupModeRekap() {
       document.body.classList.remove("cetak-rekap");
       document.title = judulHalaman;
+      AksesJurnal.aturCetak(false); // Ctrl+P biasa di halaman ini tidak mencetak apa pun
     }
 
     el("tombolRekap").addEventListener("click", function () {
@@ -171,6 +177,7 @@
       const nama = hanyaTulisan(loadProfil().panggilan) || hanyaTulisan(loadProfil().nama);
       document.body.classList.add("cetak-rekap");
       document.title = ("Rekap Jurnal Ramadhan 1448 H " + nama).trim(); // menjadi nama file PDF
+      AksesJurnal.aturCetak(true);
       window.print();
     });
     kosongkanSetelahCetak(tutupModeRekap);

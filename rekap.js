@@ -217,7 +217,10 @@ function buatRekapLengkap(induk) {
   rekapTentangAku(induk, profil);
   rekapRingkasan(induk);
   rekapTracker(induk);
-  for (let hari = 1; hari <= JUMLAH_HARI; hari++) buatLembarJurnal(hari, induk); // semua 30 hari
+  // Hanya hari yang sudah diisi minimal 50 huruf, supaya lembar kosong tidak bisa diperbanyak
+  for (let hari = 1; hari <= JUMLAH_HARI; hari++) {
+    if (jurnalLayakCetak(hari)) buatLembarJurnal(hari, induk);
+  }
   rekapProyek(induk);
   rekapCoretan(induk);
   rekapUcapan(induk);

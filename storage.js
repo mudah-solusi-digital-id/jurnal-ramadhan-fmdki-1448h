@@ -81,6 +81,18 @@ function jurnalTerisi(hariKe) {
   });
 }
 
+/* Syarat cetak: refleksi + catatan berisi minimal 50 huruf (spasi tidak dihitung) */
+const MINIMAL_CETAK = 50;
+function hurufJurnal(hariKe) {
+  const isi = loadJournal(hariKe);
+  return ["refleksi", "catatan"].reduce(function (n, k) {
+    return n + (typeof isi[k] === "string" ? isi[k].replace(/\s/g, "").length : 0);
+  }, 0);
+}
+function jurnalLayakCetak(hariKe) {
+  return hurufJurnal(hariKe) >= MINIMAL_CETAK;
+}
+
 function jumlahHariTerisi() {
   let jumlah = 0;
   for (let hari = 1; hari <= JUMLAH_HARI; hari++) {

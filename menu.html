@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="kode-akses.js"></script>
+  <script src="akses.js"></script>
   <title>Daftar Isi | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="style.css">
@@ -212,14 +215,23 @@
     /* 3. Cetak Semua: daftar isi + 30 lembar jurnal beserta jawabannya */
     const cetakan = document.getElementById("cetakan");
 
+    // Hanya hari yang refleksi + catatannya berisi minimal 50 huruf yang ikut dicetak
     document.getElementById("tombolCetak").addEventListener("click", function () {
       cetakan.textContent = "";
-      for (let hari = 1; hari <= JUMLAH_HARI; hari++) buatLembarJurnal(hari, cetakan);
+      let jumlah = 0;
+      for (let hari = 1; hari <= JUMLAH_HARI; hari++) {
+        if (jurnalLayakCetak(hari)) { buatLembarJurnal(hari, cetakan); jumlah++; }
+      }
+      if (!jumlah) {
+        alert("Belum ada lembar jurnal yang bisa dicetak. Satu lembar bisa dicetak setelah refleksi dan catatannya berisi minimal " + MINIMAL_CETAK + " huruf.");
+        return;
+      }
+      AksesJurnal.aturCetak(true);
       window.print();
     });
 
-    // Jadi Ctrl+P biasa hanya mencetak daftar isi
-    kosongkanSetelahCetak(function () { cetakan.textContent = ""; });
+    // Ctrl+P biasa tidak mencetak apa pun selain pesan
+    kosongkanSetelahCetak(function () { cetakan.textContent = ""; AksesJurnal.aturCetak(false); });
   </script>
 </body>
 </html>

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pintu kode akses: harus paling awal -->
+  <script src="kode-akses.js"></script>
+  <script src="akses.js"></script>
   <title>Proyek Kebaikan | Jurnal Ramadhan 1448 H</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="style.css">
@@ -287,14 +290,29 @@
       if (data.pilihan === "sendiri") tulisJudul(namaSendiri.closest(".proyek"));
       tungguSimpan();
     });
+    // Cetak hanya kalau rencana aksi berisi minimal 50 huruf
+    function cekCetak() {
+      const huruf = form.hidden ? 0 : Array.from(form.elements).reduce(function (n, el) {
+        return n + (el.name && el.type !== "date" ? AksesJurnal.hitungHuruf(el.value) : 0);
+      }, 0);
+      const boleh = huruf >= AksesJurnal.MINIMAL_CETAK;
+      AksesJurnal.aturCetak(boleh, "Halaman proyek bisa dicetak setelah rencana aksimu berisi minimal " +
+        AksesJurnal.MINIMAL_CETAK + " huruf. Sekarang baru " + huruf + " huruf.");
+      return boleh;
+    }
+    form.addEventListener("input", cekCetak);
+    document.getElementById("daftarProyek").addEventListener("click", function () { setTimeout(cekCetak, 0); });
     document.getElementById("tombolCetak").addEventListener("click", function () {
       if (jeda) simpan();
-      window.print();
+      if (cekCetak()) { window.print(); return; }
+      statusSimpan.textContent = AksesJurnal.pesanCetak();
+      statusSimpan.classList.add("gagal");
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     window.addEventListener("pagehide", function () { if (jeda) simpan(); });
 
     tampilkan();
+    cekCetak();
   </script>
 </body>
 </html>
